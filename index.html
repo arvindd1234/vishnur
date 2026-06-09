@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💘 Love Insurance Company - by Arvind</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;min-height:100%;overflow-x:hidden}
+body{font-family:'Quicksand',sans-serif;background:#0d0014;color:#fff;overflow-x:hidden;}
+#canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.page{display:none;position:relative;z-index:2;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;padding:30px 20px;}
+.page.active{display:flex}
+.glass{background:rgba(255,255,255,0.06);border:1px solid rgba(255,182,193,0.25);border-radius:28px;backdrop-filter:blur(18px);padding:42px 40px;max-width:500px;width:100%;box-shadow:0 0 60px rgba(255,80,120,0.15),inset 0 0 40px rgba(255,255,255,0.03);animation:cardIn .6s cubic-bezier(.34,1.56,.64,1);}
+@keyframes cardIn{from{opacity:0;transform:scale(.85) translateY(30px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.stamp{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:28px;}
+.stamp-seal{width:70px;height:70px;border:3px solid #ff6b9d;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;background:rgba(255,107,157,0.12);animation:sealSpin 8s linear infinite;position:relative;}
+.stamp-seal::after{content:'❤ VISHLOVE INSURANCE ❤ CERTIFIED ❤';position:absolute;width:100%;height:100%;font-size:5.5px;letter-spacing:2.2px;text-transform:uppercase;color:rgba(255,182,193,0.6);display:flex;align-items:center;justify-content:center;border-radius:50%;animation:counterSpin 8s linear infinite;}
+@keyframes sealSpin{to{transform:rotate(360deg)}}
+@keyframes counterSpin{to{transform:rotate(-360deg)}}
+.stamp-title{font-family:'Playfair Display',serif;font-size:22px;color:#ffb6c1;letter-spacing:1px;text-align:center;}
+.stamp-sub{font-size:10px;color:rgba(255,182,193,0.5);letter-spacing:2px;text-transform:uppercase;text-align:center;}
+.field{margin-bottom:18px}
+.field label{display:block;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,182,193,0.7);margin-bottom:8px;}
+.field input,.field select{width:100%;padding:13px 16px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,182,193,0.2);border-radius:12px;color:#fff;font-family:'Quicksand',sans-serif;font-size:15px;font-weight:600;outline:none;transition:all .3s;}
+.field input::placeholder{color:rgba(255,255,255,0.3)}
+.field input:focus,.field select:focus{border-color:#ff6b9d;background:rgba(255,107,157,0.1);box-shadow:0 0 0 3px rgba(255,107,157,0.15);}
+.field select option{background:#1a0020;color:#fff}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.tile{border:1px solid rgba(255,182,193,0.2);border-radius:14px;padding:14px 10px;cursor:pointer;text-align:center;transition:all .25s;background:rgba(255,255,255,0.04);}
+.tile:hover{border-color:#ff6b9d;background:rgba(255,107,157,0.1);transform:scale(1.03)}
+.tile.sel{border-color:#ff6b9d;background:rgba(255,107,157,0.2);box-shadow:0 0 20px rgba(255,107,157,0.3);}
+.tile-icon{font-size:24px;display:block;margin-bottom:6px}
+.tile-label{font-size:12px;font-weight:700;color:#ffb6c1}
+.tile-sub{font-size:10px;color:rgba(255,255,255,0.45);margin-top:2px;line-height:1.4}
+.btn{width:100%;padding:15px;background:linear-gradient(135deg,#ff3d7f,#c44ddb);border:none;border-radius:14px;color:#fff;font-family:'Quicksand',sans-serif;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:.5px;transition:all .3s;margin-top:8px;position:relative;overflow:hidden;}
+.btn::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:rgba(255,255,255,0.15);transform:skewX(-20deg);transition:left .4s;}
+.btn:hover::after{left:150%}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,61,127,0.4)}
+.btn:active{transform:scale(.97)}
+.q-head{text-align:center;margin-bottom:26px;}
+.q-num{display:inline-block;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,182,193,0.6);border:1px solid rgba(255,182,193,0.2);padding:4px 14px;border-radius:20px;margin-bottom:12px;}
+.q-text{font-family:'Playfair Display',serif;font-size:20px;color:#fff;line-height:1.4;}
+.q-sub{font-size:13px;color:rgba(255,255,255,0.5);margin-top:6px}
+.roast{background:rgba(255,200,0,0.1);border:1px solid rgba(255,200,0,0.25);border-radius:12px;padding:13px 16px;font-size:13px;color:#ffe082;line-height:1.6;margin:12px 0;display:none;animation:popIn .3s ease;}
+.roast.show{display:block}
+@keyframes popIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.winbox{background:rgba(50,200,100,0.1);border:1px solid rgba(50,200,100,0.3);border-radius:12px;padding:16px 18px;font-size:13px;color:#a0ffb0;line-height:1.6;margin:12px 0;display:none;animation:popIn .3s ease;}
+.winbox.show{display:block}
+.div-line{height:1px;background:linear-gradient(90deg,transparent,rgba(255,182,193,0.3),transparent);margin:20px 0;}
+#pageLoad{background:radial-gradient(ellipse at center,#1a0028 0%,#0d0014 100%)}
+.load-wrap{text-align:center;z-index:2;position:relative}
+.load-title{font-family:'Playfair Display',serif;font-size:32px;color:#ffb6c1;margin-bottom:8px;animation:pulse 1.5s ease infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.load-sub{font-size:14px;color:rgba(255,182,193,0.5);margin-bottom:36px}
+.progress-ring{position:relative;width:160px;height:160px;margin:0 auto 28px}
+.progress-ring svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:rgba(255,255,255,0.05);stroke-width:8}
+.ring-fill{fill:none;stroke:url(#ringGrad);stroke-width:8;stroke-linecap:round;stroke-dasharray:440;stroke-dashoffset:440;transition:stroke-dashoffset .05s linear;}
+.ring-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+.ring-pct{font-family:'Playfair Display',serif;font-size:36px;color:#ff6b9d}
+.ring-label{font-size:10px;color:rgba(255,182,193,0.6);letter-spacing:1.5px;text-transform:uppercase}
+.load-msg{font-size:13px;color:rgba(255,182,193,0.7);min-height:20px;transition:opacity .3s}
+.load-hearts{font-size:28px;letter-spacing:8px;margin-top:16px;animation:heartBeat 1s ease infinite}
+@keyframes heartBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+#pageReveal{text-align:center}
+.reveal-card{max-width:440px;width:100%;position:relative;}
+.photo-frame{width:160px;height:160px;border-radius:50%;margin:0 auto 20px;position:relative;animation:floatAnim 3s ease-in-out infinite;}
+@keyframes floatAnim{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.photo-frame::before{content:'';position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(#ff3d7f,#c44ddb,#ff6b9d,#ffb6c1,#ff3d7f);animation:spinBorder 3s linear infinite;z-index:0;}
+@keyframes spinBorder{to{transform:rotate(360deg)}}
+.photo-inner{position:absolute;inset:4px;border-radius:50%;background:linear-gradient(135deg,#3d1a6e,#1a0020);display:flex;align-items:center;justify-content:center;font-size:72px;z-index:1;overflow:hidden;}
+.photo-inner img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.reveal-name{font-family:'Playfair Display',serif;font-size:36px;color:#fff;margin-bottom:6px;animation:glowText 2s ease infinite;}
+@keyframes glowText{0%,100%{text-shadow:0 0 20px rgba(255,107,157,0.5)}50%{text-shadow:0 0 40px rgba(255,107,157,0.9),0 0 60px rgba(196,77,219,0.4)}}
+.reveal-sub{font-size:13px;color:rgba(255,182,193,0.6);letter-spacing:1px;margin-bottom:24px}
+.match-badge{display:inline-block;background:linear-gradient(135deg,#ff3d7f,#c44ddb);padding:8px 24px;border-radius:20px;font-family:'Playfair Display',serif;font-size:22px;color:#fff;margin-bottom:24px;box-shadow:0 0 30px rgba(255,61,127,0.4);animation:badgePulse 1.5s ease infinite;}
+@keyframes badgePulse{0%,100%{box-shadow:0 0 30px rgba(255,61,127,0.4)}50%{box-shadow:0 0 50px rgba(255,61,127,0.7),0 0 70px rgba(196,77,219,0.3)}}
+.traits{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:24px}
+.trait-tag{background:rgba(255,255,255,0.07);border:1px solid rgba(255,182,193,0.25);border-radius:20px;padding:5px 14px;font-size:11px;color:#ffb6c1;font-weight:600;letter-spacing:.5px;}
+.love-note{background:rgba(255,255,255,0.05);border:1px solid rgba(255,182,193,0.2);border-radius:16px;padding:18px 20px;font-size:13.5px;color:rgba(255,255,255,0.8);line-height:1.7;text-align:left;font-style:italic;margin-bottom:20px;}
+.float-hearts{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:hidden;}
+.fh{position:absolute;animation:floatHeartUp linear forwards;opacity:0;font-size:20px;}
+@keyframes floatHeartUp{0%{transform:translateY(100vh) scale(0) rotate(0deg);opacity:.8}100%{transform:translateY(-10vh) scale(1) rotate(360deg);opacity:0}}
+.quiz-q-text{font-size:16px;font-weight:600;color:#fff;line-height:1.5;margin-bottom:16px;text-align:center;}
+.quiz-opts{display:flex;flex-direction:column;gap:10px}
+.qopt{border:1px solid rgba(255,182,193,0.2);border-radius:12px;padding:13px 16px;cursor:pointer;font-size:14px;font-weight:600;color:rgba(255,255,255,0.85);background:rgba(255,255,255,0.04);transition:all .2s;text-align:left;}
+.qopt:hover{border-color:#ff6b9d;background:rgba(255,107,157,0.12)}
+.qopt.correct{background:rgba(50,180,90,0.2);border-color:#50c86a;color:#a0ffb0}
+.qopt.wrong{background:rgba(220,60,60,0.15);border-color:#f06060;color:#ffaaaa}
+.qfeedback{border-radius:12px;padding:13px 16px;font-size:13px;line-height:1.6;margin-top:12px;display:none;}
+.qfeedback.show{display:block}
+.qfeedback.ok{background:rgba(50,180,90,0.12);border:1px solid rgba(50,180,90,0.3);color:#a0ffb0}
+.qfeedback.fail{background:rgba(220,60,60,0.1);border:1px solid rgba(220,80,80,0.3);color:#ffaaaa}
+.score-reveal{text-align:center;animation:cardIn .5s ease;}
+.score-big{font-family:'Playfair Display',serif;font-size:64px;background:linear-gradient(135deg,#ff6b9d,#c44ddb);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;}
+.score-grade{font-size:20px;font-weight:700;color:#ffb6c1;margin-top:8px}
+.score-msg{font-size:13.5px;color:rgba(255,182,193,0.7);line-height:1.7;margin-top:12px}
+.ticket-edge{display:flex;align-items:center;gap:0;margin:20px 0 0;overflow:hidden;}
+.ticket-circle{width:18px;height:18px;border-radius:50%;background:#0d0014;flex-shrink:0;}
+.ticket-dash{flex:1;border-top:1.5px dashed rgba(255,182,193,0.2);}
+.page{opacity:0;transition:opacity .4s}
+.page.active{opacity:1}
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+<div class="float-hearts" id="floatHearts"></div>
+
+<!-- PAGE 1: WELCOME -->
+<div class="page active" id="p1">
+  <div class="glass">
+    <div class="stamp">
+      <div class="stamp-seal">💘</div>
+      <div class="stamp-title">Love Insurance Co.</div>
+      <div class="stamp-sub">Est. 1989 · Powered by Pongal · IRDAI Reg. ❤️-0001</div>
+    </div>
+    <div class="div-line"></div>
+    <div class="q-head">
+      <div class="q-num">Claim Form No. VL-2025-❤️</div>
+      <div class="q-text">You've been selected for our<br><em>Soulmate Coverage Plan™</em></div>
+      <div class="q-sub">Complete this form. We already know the answer.<br>But let's make it fun. 😏</div>
+    </div>
+    <div class="field">
+      <label>Your full name</label>
+      <input type="text" id="f_name" placeholder="As per your heart's records..." />
+    </div>
+    <div class="field">
+      <label>Your age</label>
+      <input type="number" id="f_age" placeholder="We won't tell anyone" min="1" max="99"/>
+    </div>
+    <div class="field">
+      <label>Gender</label>
+      <div class="tiles">
+        <div class="tile" onclick="pick(this,'gen','girl')"><span class="tile-icon">👩</span><div class="tile-label">Girl</div></div>
+        <div class="tile" onclick="pick(this,'gen','boy')"><span class="tile-icon">👨</span><div class="tile-label">Boy</div></div>
+        <div class="tile" onclick="pick(this,'gen','prefer')"><span class="tile-icon">🌸</span><div class="tile-label">Prefer not to say</div></div>
+        <div class="tile" onclick="pick(this,'gen','other')"><span class="tile-icon">✨</span><div class="tile-label">Other</div></div>
+      </div>
+    </div>
+    <button class="btn" onclick="goPage('p2')">Begin My Heart Scan ❤️</button>
+  </div>
+</div>
+
+<!-- PAGE 2: FOOD -->
+<div class="page" id="p2">
+  <div class="glass">
+    <div class="stamp">
+      <div class="stamp-seal">🍽️</div>
+      <div class="stamp-title">Lifestyle Assessment</div>
+      <div class="stamp-sub">Section B of 5 · Top Secret</div>
+    </div>
+    <div class="div-line"></div>
+    <div class="q-head">
+      <div class="q-num">Question 2 of 5</div>
+      <div class="q-text">What is your favourite food?</div>
+      <div class="q-sub">Choose wisely. Our algorithm is watching.</div>
+    </div>
+    <div class="tiles" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="tile" onclick="pick(this,'food','pizza')"><span class="tile-icon">🍕</span><div class="tile-label">Pizza</div><div class="tile-sub">Basic but valid</div></div>
+      <div class="tile" onclick="pick(this,'food','biryani')"><span class="tile-icon">🍛</span><div class="tile-label">Biryani</div><div class="tile-sub">Royalty choice</div></div>
+      <div class="tile" onclick="pick(this,'food','pongal')"><span class="tile-icon">🍚</span><div class="tile-label">Pongal</div><div class="tile-sub">The answer</div></div>
+      <div class="tile" onclick="pick(this,'food','dosa')"><span class="tile-icon">🥞</span><div class="tile-label">Dosa</div><div class="tile-sub">Crispy king</div></div>
+      <div class="tile" onclick="pick(this,'food','pasta')"><span class="tile-icon">🍝</span><div class="tile-label">Pasta</div><div class="tile-sub">Italian dreams</div></div>
+      <div class="tile" onclick="pick(this,'food','other')"><span class="tile-icon">🌮</span><div class="tile-label">Other</div><div class="tile-sub">Interesting…</div></div>
+    </div>
+    <div id="food_roast" class="roast"></div>
+    <button class="btn" onclick="foodNext()" style="margin-top:16px">Next →</button>
+  </div>
+</div>
+
+<!-- PAGE 3: PONGAL QUESTION -->
+<div class="page" id="p3">
+  <div class="glass">
+    <div class="stamp">
+      <div class="stamp-seal">🍚</div>
+      <div class="stamp-title">The Pongal Test™</div>
+      <div class="stamp-sub">Classified · Eyes Only · Very Important</div>
+    </div>
+    <div class="div-line"></div>
+    <div class="q-head">
+      <div class="q-num">Question 3 of 5 · Critical</div>
+      <div class="q-text">Is Pongal your favourite food?</div>
+      <div class="q-sub">Think carefully. Your entire love life depends on this.</div>
+    </div>
+    <div class="tiles">
+      <div class="tile" onclick="pongalPick(this,'yes')">
+        <span class="tile-icon">🥰</span>
+        <div class="tile-label">YES! I love Pongal!</div>
+        <div class="tile-sub">Correct. Proceed.</div>
+      </div>
+      <div class="tile" onclick="pongalPick(this,'no')">
+        <span class="tile-icon">😬</span>
+        <div class="tile-label">No, not really</div>
+        <div class="tile-sub">...explain yourself</div>
+      </div>
+      <div class="tile" onclick="pongalPick(this,'maybe')">
+        <span class="tile-icon">🤔</span>
+        <div class="tile-label">It's okay I guess</div>
+        <div class="tile-sub">Deeply concerning</div>
+      </div>
+      <div class="tile" onclick="pongalPick(this,'never')">
+        <span class="tile-icon">😱</span>
+        <div class="tile-label">I've never tried it</div>
+        <div class="tile-sub">Emergency detected</div>
+      </div>
+    </div>
+    <div id="pongal_roast" class="roast"></div>
+    <div id="pongal_win" class="winbox"></div>
+    <button class="btn" id="p3next" style="display:none;margin-top:12px" onclick="goPage('p4')">Continue ❤️</button>
+  </div>
+</div>
+
+<!-- PAGE 4: MORNING ROUTINE (no restroom theory — any answer = Vishnu match) -->
+<div class="page" id="p4">
+  <div class="glass">
+    <div class="stamp">
+      <div class="stamp-seal">☀️</div>
+      <div class="stamp-title">The Morning Ritual™</div>
+      <div class="stamp-sub">Confidential · Final Assessment</div>
+    </div>
+    <div class="div-line"></div>
+    <div class="q-head">
+      <div class="q-num">Question 4 of 5 · The Big One</div>
+      <div class="q-text">Vishnu eats Pongal every morning.<br>What does your ideal morning look like?</div>
+      <div class="q-sub">Our actuaries have studied this for 3 years. Choose wisely.</div>
+    </div>
+    <div class="tiles">
+      <div class="tile" onclick="morningPick(this,'spice')">
+        <span class="tile-icon">🌶️</span>
+        <div class="tile-label">Something spicy</div>
+        <div class="tile-sub">Start the day bold</div>
+      </div>
+      <div class="tile" onclick="morningPick(this,'slow')">
+        <span class="tile-icon">☕</span>
+        <div class="tile-label">Slow & cozy</div>
+        <div class="tile-sub">Coffee, peace, vibes</div>
+      </div>
+      <div class="tile" onclick="morningPick(this,'pongal')">
+        <span class="tile-icon">🍚</span>
+        <div class="tile-label">Pongal obviously</div>
+        <div class="tile-sub">The only answer</div>
+      </div>
+      <div class="tile" onclick="morningPick(this,'chaos')">
+        <span class="tile-icon">🌀</span>
+        <div class="tile-label">Total chaos</div>
+        <div class="tile-sub">Running late always</div>
+      </div>
+    </div>
+    <div id="morning_win" class="winbox"></div>
+    <button class="btn" id="p4next" style="display:none;margin-top:12px" onclick="startLoad()">Calculate My MatchScore™ 💘</button>
+  </div>
+</div>
+
+<!-- PAGE 5: LOADING -->
+<div class="page" id="pageLoad">
+  <div class="load-wrap">
+    <div class="load-title">Scanning the universe…</div>
+    <div class="load-sub">Our algorithm is consulting the stars (and Vishnu's pongal bowl)</div>
+    <div class="progress-ring">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ff3d7f"/>
+            <stop offset="100%" stop-color="#c44ddb"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg" cx="80" cy="80" r="70"/>
+        <circle class="ring-fill" id="ringFill" cx="80" cy="80" r="70"/>
+      </svg>
+      <div class="ring-center">
+        <div class="ring-pct" id="ringPct">0%</div>
+        <div class="ring-label">Match</div>
+      </div>
+    </div>
+    <div class="load-hearts" id="loadHearts">💗 💗 💗</div>
+    <div class="load-msg" id="loadMsg">Analysing pongal compatibility…</div>
+  </div>
+</div>
+
+<!-- PAGE 6: REVEAL -->
+<div class="page" id="pageReveal">
+  <div class="reveal-card glass">
+    <div style="text-align:center;margin-bottom:6px">
+      <span style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,182,193,0.5);border:1px solid rgba(255,182,193,0.2);padding:4px 14px;border-radius:20px">💘 Official MatchScore™ Certificate</span>
+    </div>
+    <div class="div-line"></div>
+    <div class="photo-frame">
+      <div class="photo-inner" id="vishPhoto">🧑‍🦱</div>
+    </div>
+    <div class="reveal-name">Vishnu Ramakrishnan</div>
+    <div class="reveal-sub">Chief Pongal Officer · Spice Enthusiast · Morning Ritual Expert</div>
+    <div class="match-badge" id="matchBadge">💘 100% Perfect Match</div>
+    <div class="traits">
+      <span class="trait-tag">🍚 Pongal Certified</span>
+      <span class="trait-tag">🌶️ Spice Level: MAX</span>
+      <span class="trait-tag">💛 Golden Heart</span>
+      <span class="trait-tag">☀️ Morning Person</span>
+      <span class="trait-tag">😂 Actually Funny</span>
+    </div>
+    <div class="love-note" id="loveNote"></div>
+    <div class="ticket-edge"><div class="ticket-circle"></div><div class="ticket-dash"></div><div class="ticket-circle"></div></div>
+    <div style="font-size:10px;color:rgba(255,182,193,0.35);text-align:center;padding:10px 0;letter-spacing:1px">IRDAI REG. VR-PONGAL-1989 · CLAIM NO. ❤️-2025-VISHNU</div>
+    <div class="ticket-edge"><div class="ticket-circle"></div><div class="ticket-dash"></div><div class="ticket-circle"></div></div>
+    <button class="btn" onclick="goPage('p_quiz')" style="margin-top:16px">Take the Vishnu Quiz 🎯</button>
+  </div>
+</div>
+
+<!-- PAGE 7: QUIZ -->
+<div class="page" id="p_quiz">
+  <div class="glass">
+    <div class="stamp">
+      <div class="stamp-seal">🎯</div>
+      <div class="stamp-title">Know Your Soulmate Quiz</div>
+      <div class="stamp-sub">5 Questions · No Cheating · Pongal Required</div>
+    </div>
+    <div class="div-line"></div>
+    <div id="quizArea"></div>
+  </div>
+</div>
+
+<script>
+const S={};
+
+const cv=document.getElementById('canvas');
+const ctx=cv.getContext('2d');
+cv.width=window.innerWidth;cv.height=window.innerHeight;
+window.addEventListener('resize',()=>{cv.width=window.innerWidth;cv.height=window.innerHeight;});
+
+const heartEmojis=['❤️','💕','💖','💗','💓','💞','✨','🌹'];
+class Particle{
+  constructor(){this.reset()}
+  reset(){
+    this.x=Math.random()*cv.width;
+    this.y=cv.height+30;
+    this.size=10+Math.random()*16;
+    this.speed=.4+Math.random()*1.2;
+    this.drift=(Math.random()-.5)*.5;
+    this.opacity=0;
+    this.fadeIn=true;
+    this.emoji=heartEmojis[Math.floor(Math.random()*heartEmojis.length)];
+    this.rot=(Math.random()-.5)*.5;
+    this.rotA=(Math.random()-.5)*.02;
+  }
+  update(){
+    this.y-=this.speed;
+    this.x+=this.drift;
+    this.rot+=this.rotA;
+    if(this.fadeIn&&this.opacity<0.7){this.opacity+=.02}
+    if(this.y<cv.height*.3){this.opacity-=.008}
+    if(this.opacity<=0||this.y<-30){this.reset()}
+  }
+  draw(){
+    ctx.save();
+    ctx.globalAlpha=this.opacity;
+    ctx.font=this.size+'px serif';
+    ctx.translate(this.x,this.y);
+    ctx.rotate(this.rot);
+    ctx.fillText(this.emoji,-this.size/2,-this.size/2);
+    ctx.restore();
+  }
+}
+const particles=Array.from({length:35},()=>{const p=new Particle();p.y=Math.random()*cv.height;return p});
+(function loop(){particles.forEach(p=>{p.update();p.draw()});requestAnimationFrame(loop)})();
+
+function goPage(id){
+  document.querySelectorAll('.page').forEach(p=>{p.classList.remove('active')});
+  const el=document.getElementById(id);
+  el.classList.add('active');
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function pick(el,group,val){
+  const parent=el.closest('.tiles')||el.parentNode;
+  parent.querySelectorAll('.tile').forEach(t=>t.classList.remove('sel'));
+  el.classList.add('sel');
+  S[group]=val;
+}
+
+function foodNext(){
+  if(!S.food){showShake('p2');return;}
+  const r=document.getElementById('food_roast');
+  if(S.food==='pongal'){
+    r.innerHTML='🎉 PONGAL DETECTED. Our algorithm is already very excited. You\'re off to a legendary start.';
+    r.className='roast show';
+    setTimeout(()=>goPage('p3'),1400);
+  } else {
+    r.innerHTML='Noted. Not Pongal, but we\'ll see what the algorithm says. Proceed with caution.';
+    r.className='roast show';
+    setTimeout(()=>goPage('p3'),1400);
+  }
+}
+
+function pongalPick(el,val){
+  el.closest('.tiles').querySelectorAll('.tile').forEach(t=>t.classList.remove('sel'));
+  el.classList.add('sel');
+  S.pongal=val;
+  const r=document.getElementById('pongal_roast');
+  const w=document.getElementById('pongal_win');
+  r.className='roast';w.className='winbox';
+  document.getElementById('p3next').style.display='none';
+  if(val==='yes'){
+    w.innerHTML='✨ <strong>PERFECT.</strong> The algorithm just did a little dance. Pongal lovers have a 100% compatibility rate with one Vishnu Ramakrishnan. Coincidence? We think not.';
+    w.className='winbox show';
+    document.getElementById('p3next').style.display='block';
+  } else if(val==='no'){
+    r.innerHTML='😤 "Not really"?? Vishnu has been eating Pongal for breakfast since he was 3. He requires a partner who at minimum respects the Pongal. Reconsider your life choices.';
+    r.className='roast show';
+    document.getElementById('p3next').style.display='block';
+  } else if(val==='maybe'){
+    r.innerHTML='🤨 "It\'s okay I guess." That\'s what people say about things that are NOT okay. Vishnu is personally hurt. He has written a 12-page letter about why Pongal is not "just okay."';
+    r.className='roast show';
+    document.getElementById('p3next').style.display='block';
+  } else {
+    r.innerHTML='🚨 NEVER TRIED IT?! This is a Level-5 emergency. Vishnu is being notified. He will personally bring you a bowl. You WILL try it. You WILL love it. No choice.';
+    r.className='roast show';
+    document.getElementById('p3next').style.display='block';
+  }
+}
+
+// ANY option clicked = Vishnu 100% match revealed
+function morningPick(el,val){
+  el.closest('.tiles').querySelectorAll('.tile').forEach(t=>t.classList.remove('sel'));
+  el.classList.add('sel');
+  S.morning=val;
+  const w=document.getElementById('morning_win');
+  w.innerHTML='💘 <strong>MATCH CONFIRMED.</strong> Our algorithm has spoken. No matter what you chose, every path leads to the same destination — <strong>Vishnu Ramakrishnan</strong>. The universe has decided. 🎉';
+  w.className='winbox show';
+  document.getElementById('p4next').style.display='block';
+}
+
+function showShake(id){
+  const el=document.getElementById(id).querySelector('.glass');
+  el.style.animation='shake .4s ease';
+  setTimeout(()=>el.style.animation='cardIn .6s ease',500);
+}
+document.head.insertAdjacentHTML('beforeend','<style>@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}</style>');
+
+const loadMsgs=[
+  'Analysing your Pongal compatibility…',
+  'Consulting the universe…',
+  'Checking Vishnu\'s pongal schedule…',
+  'Running heart frequency scan…',
+  'Cross-referencing soulmate database…',
+  'Computing soulmate coordinates…',
+  'Almost there… 💘',
+  'MATCH FOUND!'
+];
+
+function startLoad(){
+  goPage('pageLoad');
+  let pct=0;
+  const fill=document.getElementById('ringFill');
+  const pctEl=document.getElementById('ringPct');
+  const msgEl=document.getElementById('loadMsg');
+  const heartsEl=document.getElementById('loadHearts');
+  const circ=2*Math.PI*70;
+  let msgIdx=0;
+  const iv=setInterval(()=>{
+    pct+=Math.random()*3+.8;
+    if(pct>100)pct=100;
+    const offset=circ-(circ*(pct/100));
+    fill.style.strokeDashoffset=offset;
+    pctEl.textContent=Math.round(pct)+'%';
+    if(Math.round(pct)%12===0&&msgIdx<loadMsgs.length-1){
+      msgIdx++;
+      msgEl.style.opacity='0';
+      setTimeout(()=>{msgEl.textContent=loadMsgs[msgIdx];msgEl.style.opacity='1';},300);
+    }
+    heartsEl.textContent=pct>66?'💗 💖 💗 💖 💗':pct>33?'💗 💖 💗':'💗';
+    if(pct>=100){
+      clearInterval(iv);
+      setTimeout(()=>{buildReveal();goPage('pageReveal');burstHearts();},700);
+    }
+  },60);
+}
+
+function buildReveal(){
+  const name=document.getElementById('f_name').value||'Darling';
+  // Always 100% match, always Vishnu
+  document.getElementById('matchBadge').textContent='💘 100% Perfect Match';
+  document.getElementById('loveNote').innerHTML=`"Hey ${name} 💛 — The algorithm tried very hard to find someone else, it really did. But every single calculation, every possible choice, every path in the entire universe kept coming back to the same name.<br><br>Vishnu Ramakrishnan.<br><br>There was never going to be anyone else. The result was always going to be this. Welcome to your fate. 😏❤️<br><br>— Vishnu"`;
+}
+
+function burstHearts(){
+  const c=document.getElementById('floatHearts');
+  for(let i=0;i<40;i++){
+    setTimeout(()=>{
+      const h=document.createElement('div');
+      h.className='fh';
+      h.textContent=heartEmojis[Math.floor(Math.random()*heartEmojis.length)];
+      h.style.left=Math.random()*100+'%';
+      h.style.animationDuration=(2+Math.random()*3)+'s';
+      h.style.fontSize=(14+Math.random()*22)+'px';
+      c.appendChild(h);
+      setTimeout(()=>h.remove(),5000);
+    },i*80);
+  }
+}
+
+const QZ=[
+  {q:'What is Vishnu\'s one true love in this entire universe?',opts:['Biryani','A good Netflix show','Pongal — freshly made, extra ghee, very hot','Mango lassi'],a:2,ok:'CORRECT! Pongal is not food for Vishnu. It is a personality. A life philosophy. He once described a bowl as "better than most conversations." True story.',fail:'WRONG. It is always, forever, eternally PONGAL. He wants you to know he is mildly offended.'},
+  {q:'How long has Vishnu been eating Pongal for breakfast?',opts:['Since college','Since he was 3 years old','Since last year','He just recently discovered it'],a:1,ok:'Since age 3! The man has decades of Pongal experience. He is basically a certified Pongal sommelier at this point.',fail:'Since he was 3 years old! We are talking about a lifelong, deeply committed relationship with Pongal that predates most of your memories.'},
+  {q:'Vishnu sees "Level 5 Extra Spicy 🔥🔥🔥" on the menu. He:',opts:['Politely asks for mild','Orders it, suffers heroically, and denies all symptoms','Just orders plain rice','Starts crying and leaves'],a:1,ok:'Absolutely. Vishnu has what scientists call "Spicy Bravado Disorder." He will order the hottest thing, sweat through his shirt, and say "that wasn\'t even spicy" while crying internally.',fail:'Nope — he orders it, suffers dramatically, and will never admit it was too hot. Not once in his life has he admitted defeat to a spice level.'},
+  {q:'How would you best describe Vishnu\'s morning routine?',opts:['Gym → Coffee → Work','Wake up → Pongal → Conquer the day','Yoga → Meditation → Smoothie','Skip breakfast → Coffee only'],a:1,ok:'Wake up, eat Pongal, conquer the day! The Pongal is non-negotiable. It is the foundation upon which his entire existence is built.',fail:'It\'s Wake up → Pongal → Conquer the day! Everything else in his morning is optional. Pongal is not.'},
+  {q:'The best way to Vishnu\'s heart is:',opts:['Send him a very long poem','Cook him Pongal with extra ghee and laugh at his jokes','Challenge him to eat extra spicy food','All of the above but start with the Pongal'],a:3,ok:'PERFECT SCORE ENERGY! All of the above — but Pongal first. Feed the man Pongal, laugh at his jokes, and let him order the spiciest thing on the menu. That\'s the whole relationship guide.',fail:'You\'re not wrong, but ALL of the above is the full answer. Start with the Pongal. His heart will follow immediately after.'}
+];
+let cQ=0,cScore=0;
+
+function buildQuiz(){cQ=0;cScore=0;renderQ();}
+
+function renderQ(){
+  const area=document.getElementById('quizArea');
+  if(cQ>=QZ.length){showFinal();return;}
+  const q=QZ[cQ];
+  area.innerHTML=`
+    <div style="text-align:center;margin-bottom:4px">
+      <span style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,182,193,0.5)">${cQ+1} / ${QZ.length} · Score: ${cScore}</span>
+    </div>
+    <div class="quiz-q-text">${q.q}</div>
+    <div class="quiz-opts">${q.opts.map((o,i)=>`<button class="qopt" onclick="ansQ(${i})">${'ABCD'[i]}. ${o}</button>`).join('')}</div>
+    <div class="qfeedback" id="qfb"></div>
+    <div id="qnext" style="display:none;margin-top:14px"><button class="btn" onclick="nextQ()">${cQ<QZ.length-1?'Next Question →':'See My Score →'}</button></div>
+  `;
+}
+
+function ansQ(i){
+  const q=QZ[cQ];
+  document.querySelectorAll('.qopt').forEach(o=>o.disabled=true);
+  const opts=document.querySelectorAll('.qopt');
+  const fb=document.getElementById('qfb');
+  if(i===q.a){opts[i].classList.add('correct');fb.className='qfeedback ok show';fb.innerHTML='✓ '+q.ok;cScore++;}
+  else{opts[i].classList.add('wrong');opts[q.a].classList.add('correct');fb.className='qfeedback fail show';fb.innerHTML='✗ '+q.fail;}
+  document.getElementById('qnext').style.display='block';
+}
+
+function nextQ(){cQ++;renderQ();}
+
+function showFinal(){
+  const pct=Math.round(cScore/QZ.length*100);
+  let grade,msg;
+  if(pct===100){grade='PONGAL GRANDMASTER 🏆';msg='FLAWLESS. You know Vishnu better than he knows himself. Please report to Saravana Bhavan immediately. He has a bowl waiting for you.';}
+  else if(pct>=80){grade='VISHNU CERTIFIED ⭐';msg='Excellent. A few knowledge gaps but you are clearly prepared for a relationship involving significant Pongal content and very specific morning routines.';}
+  else if(pct>=60){grade='NEEDS MORE PONGAL 📚';msg='You have the basics. Study the Pongal texts. Observe Vishnu\'s morning routine from a safe distance. You\'ll get there.';}
+  else{grade='ROOKIE ❤️';msg='Don\'t worry. Love doesn\'t require a quiz score. It requires a willingness to hand someone a Pongal bowl and enjoy the chaos that follows.';}
+  const name=document.getElementById('f_name').value||'Darling';
+  document.getElementById('quizArea').innerHTML=`
+    <div class="score-reveal">
+      <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,182,193,0.5);margin-bottom:12px">Final Score</div>
+      <div class="score-big">${cScore}/${QZ.length}</div>
+      <div class="score-grade">${grade}</div>
+      <div class="score-msg">${msg}</div>
+      <div class="div-line" style="margin:20px 0"></div>
+      <div style="font-size:13px;color:rgba(255,182,193,0.6);font-style:italic;line-height:1.7;margin-bottom:20px">
+        "Thank you for completing the assessment, ${name}. The results have been forwarded to my heart. It agrees with the algorithm. ❤️ — Vishnu"
+      </div>
+      <button class="btn" onclick="location.reload()">Restart (Same Result Guaranteed 😏)</button>
+    </div>
+  `;
+  burstHearts();
+}
+
+// Auto-start quiz when page is shown
+const origGoPage=goPage;
+window.goPage=function(id){
+  origGoPage(id);
+  if(id==='p_quiz')setTimeout(buildQuiz,100);
+};
+</script>
+</body>
+</html>
